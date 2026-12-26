@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MockTest AI</title>
+<style>
+:root{--pri:#0b5cff;--pri-d:#0846c4;--bg:#f3f6fb;--card:#fff;--tx:#1b2430;--mut:#667085;--bd:#e3e8ef;--ok:#16a34a;--bad:#dc2626;--mark:#7c3aed;--nv:#cfd6e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px}
+.btn{background:var(--pri);color:#fff}.btn:hover{background:var(--pri-d)}
+.btn.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.btn.red{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.hist:first-of-type{border-top:0}
+.small{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tab{flex:1;padding:14px 10px;background:#fff;border:2px solid var(--bd);color:var(--tx);font-weight:600;border-radius:12px}
+.tab.on{border-color:var(--pri);background:#eaf1ff;color:var(--pri)}
+.stab{flex:0 1 auto;padding:8px 12px;font-size:13px;border-radius:10px}
+.ptable{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}
+.ptable th,.ptable td{padding:8px;border-bottom:1px solid var(--bd);text-align:left}
+.ptable tfoot td{font-weight:700}
+/* test */
+#test .top{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 16px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.timer{font-weight:700;font-size:20px;color:var(--pri);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.layout{display:grid;grid-template-columns:1fr 260px;gap:16px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.qno{font-weight:700;color:var(--pri);margin-bottom:6px}
+.qtext{font-size:18px;margin-bottom:14px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--bd);border-radius:10px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left}
+.opt:hover{border-color:var(--pri)}
+.opt.sel{border-color:var(--pri);background:#eaf1ff}
+.opt .l{min-width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.opt.sel .l{background:var(--pri);color:#fff;border-color:var(--pri)}
+.opt.right{border-color:var(--ok);background:#e9f9ef}.opt.right .l{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fdeaea}.opt.wrong .l{background:var(--bad);color:#fff;border-color:var(--bad)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pal button{padding:0;height:38px;border-radius:8px;background:var(--nv);color:#222;font-weight:600;position:relative}
+.pal button.v{background:var(--bad);color:#fff}
+.pal button.a{background:var(--ok);color:#fff}
+.pal button.m{background:var(--mark);color:#fff}
+.pal button.am::after{content:"";position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#4ade80;border:1px solid #fff}
+.pal button.cur{outline:3px solid var(--pri);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* result */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.expl{background:#f8fafc;border-left:4px solid var(--pri);padding:10px 12px;border-radius:6px;margin-top:8px;font-size:14px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.ok{background:#dcfce7;color:#166534}.tag.bad{background:#fee2e2;color:#991b1b}.tag.na{background:#e5e7eb;color:#374151}
+dialog{border:0;border-radius:14px;padding:20px;max-width:440px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
+#toast.on{opacity:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 MockTest AI <small style="font-weight:400;font-size:12px;opacity:.8">v16 • YouTube Mock</small></h1>
+  <div><button class="btn ghost" id="btnHome" hidden>Home</button> <button class="btn ghost" id="btnSet">⚙ Settings</button></div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home">
+  <div class="tabs" style="flex-wrap:wrap">
+    <button class="tab on" id="tabFull">🎯 Full Mock Test<br><span class="small">Real exam pattern (50 Qs)</span></button>
+    <button class="tab" id="tabTopic">📚 Subject / Topic Test<br><span class="small">Chhota practice test</span></button>
+    <button class="tab" id="tabYt">🎬 YouTube Mock<br><span class="small">Video se mock</span></button>
+    <button class="tab" id="tabWrong">❌ Galat Questions</button>
+    <button class="tab" id="tabAnalysis">📊 Analysis<br><span class="small">Weak topics + progress</span></button>
+  </div>
+
+  <div class="card" id="panelFull">
+    <h2>Army Nursing Assistant - Full Mock Test</h2>
+    <table class="ptable">
+      <thead><tr><th>Section</th><th>Questions</th><th>Marks</th></tr></thead>
+      <tbody>
+        <tr><td>General Knowledge</td><td>10</td><td>40</td></tr>
+        <tr><td>Mathematics</td><td>5</td><td>20</td></tr>
+        <tr><td>Physics</td><td>5</td><td>20</td></tr>
+        <tr><td>Biology</td><td>15</td><td>60</td></tr>
+        <tr><td>Chemistry</td><td>15</td><td>60</td></tr>
+      </tbody>
+      <tfoot><tr><td>Total</td><td>50</td><td>200</td></tr></tfoot>
+    </table>
+    <div class="grid">
+      <div><label>Difficulty</label><select id="fmDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Mixed</option></select></div>
+      <div><label>Language</label><select id="fmLang"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+      <div><label>Time (minutes)</label><input id="fmMins" type="number" min="1" max="180" value="60"></div>
+      <div><label>Sahi jawab marks</label><input id="fmMc" type="number" step="0.25" value="4"></div>
+      <div><label>Galat jawab (negative)</label><input id="fmMn" type="number" step="0.25" value="1"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx);font-size:14px"><input type="checkbox" id="mixWrong" checked style="width:auto"> Purane galat questions bhi mix karo (har section me max 30%, baaki sab naye)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fmCheck" checked style="width:auto"> ✔ Cross-check: bane hue questions ko Gemini se dobara solve karwa kar jaanch karo (zyada time lagta hai, galat answer kam)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx);font-size:14px"><input type="checkbox" id="fmSyllabus" style="width:auto"> 📚 Poora Syllabus mock (har official topic se 1 question, lagbhag 85 questions - kuch nahi chhootega)</label>
+    <p class="small" id="covInfo" style="margin:8px 0 0"></p>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer">📄 PYQ reference (optional) - purane saal ke questions paste karo</summary>
+      <textarea id="pyqRef" rows="6" style="margin-top:8px" placeholder="Army Nursing Assistant ke purane saal ke questions yahan paste karo. Gemini inse style, topics aur difficulty seekhega aur unse milte-julte NAYE questions banayega (copy nahi karega)."></textarea>
+    </details>
+    <p style="margin-top:14px"><button class="btn" id="btnFull">▶ Start Full Mock</button></p>
+    <p class="small" id="streakInfo" style="font-size:15px;color:var(--tx)"></p>
+    <p class="small" id="seenInfo"></p>
+    <p><button class="btn sec" id="btnResetSeen" style="padding:6px 10px;font-size:12px">Repeat-history reset karo</button></p>
+    <p class="small">Gemini har section alag se, syllabus ke hisaab se banata hai (30-60 second lag sakte hain). Marks, negative aur time official notification se match kar lena.</p>
+  </div>
+
+  <div class="card" id="listFull">
+    <h2 id="hFullH">💾 Saved Full Mocks</h2>
+    <div id="histFull" class="small"></div>
+  </div>
+
+  <div class="card" id="panelAnalysis" hidden>
+    <h2>📊 Analysis</h2>
+    <div id="anBody" class="small">Pehla Full Mock dene ke baad yahan analysis dikhega.</div>
+  </div>
+
+  <div class="card" id="panelWrong" hidden>
+    <h2>❌ Galat Questions Revision</h2>
+    <div class="tabs" style="margin-bottom:10px"><button class="tab stab on" id="subFull"></button><button class="tab stab" id="subTopic"></button><button class="tab stab" id="subYt"></button></div>
+    <p class="small">Full Mock aur Chapter-wise ke galat questions alag-alag jama hote hain. Revision me sahi karte hi question list se hat jata hai. Marks/negative Full Mock tab wale lagte hain, time 1 minute per question.</p>
+    <div id="wrongBody" style="margin:10px 0"></div>
+    <div id="wrongCtl">
+      <div class="grid" style="margin-bottom:12px"><div><label>Section</label><select id="wrongSec"></select></div></div>
+      <button class="btn" id="btnWrongStart">▶ Revision Test Start</button>
+      <button class="btn sec" id="btnWrongClear" style="margin-left:6px">Clear list</button>
+    </div>
+  </div>
+
+  <div class="card" id="panelYt" hidden>
+    <h2>🎬 YouTube Mock - video ki link se mock banao</h2>
+    <p class="small">Kisi teacher ka full mock solve karne wala <b>public</b> YouTube video ki link daalo. Gemini video dekh-sun kar usme jo questions teacher ne poochhe/solve kiye wahi nikalega aur mock bana dega (khud se naye questions nahi banata). Sirf apni padhai ke liye use karo, mock ko kisi ko baantna nahi.</p>
+    <div class="grid">
+      <div style="grid-column:1/-1"><label>YouTube link</label><input id="ytUrl" placeholder="https://www.youtube.com/watch?v=..."></div>
+      <div><label>Mock ka naam (optional)</label><input id="ytTitle" placeholder="e.g. Nursing Assistant Mock 12"></div>
+      <div><label>Video kitne minute ka hai</label><input id="ytLen" type="number" min="1" max="600" value="60"></div>
+      <div><label>Kahan se shuru (minute)</label><input id="ytFrom" type="number" min="0" max="599" value="0"></div>
+      <div><label>Ek baar me kitne minute (part)</label><select id="ytSeg"><option value="8">8 (sabse safe)</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div>
+      <div><label>Questions ki bhasha</label><select id="ytLang"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+      <div><label>Time (minutes)</label><input id="ytMins" type="number" min="1" max="300" value="60"></div>
+      <div><label>Sahi jawab marks</label><input id="ytMc" type="number" step="0.25" value="4"></div>
+      <div><label>Galat jawab (negative)</label><input id="ytMn" type="number" step="0.25" value="1"></div>
+      <div style="grid-column:1/-1"><label>Video ke liye model (optional, khaali = Settings wala)</label><input id="ytModel" placeholder="e.g. gemini-3.6-flash"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx);font-size:14px"><input type="checkbox" id="ytCheck" checked style="width:auto"> ✔ Cross-check: teacher ka answer Gemini se alag solve karwa kar milao (alag aaye to ⚠ lagega)</label>
+    <p style="margin-top:14px"><button class="btn" id="btnYt">🎬 Video se Mock Banao</button></p>
+    <p class="small" id="ytInfo"></p>
+    <p class="small">⚠ Dhyan do: (1) sirf <b>public</b> video chalega, private/unlisted nahi. (2) Free plan me Gemini roz ~8 ghante YouTube video hi dekhta hai, aur bade video me limit/429 aa sakti hai - tab app khud ruk kar dobara koshish karta hai. (3) Gemini kabhi-kabhi awaaz galat sun sakta hai ya question adhura utha sakta hai - jo ⚠ lage ya shak ho use NCERT/book se check karo. (4) Jis question me figure/diagram chahiye, ya teacher ne answer bola hi nahi, wo chhod diya jata hai aur count dikhaya jata hai.</p>
+  </div>
+  <div class="card" id="listYt" hidden>
+    <h2 id="hYtH">💾 Saved YouTube Mocks</h2>
+    <div id="histYt" class="small"></div>
+  </div>
+
+  <div class="card" id="panelTopic" hidden>
+    <h2>Subject / Topic Test banao (Gemini se)</h2>
+    <div class="grid">
+      <div><label>Exam</label>
+        <select id="exam"><option>Army Nursing Assistant</option></select></div>
+      <div id="fSubject"><label>Subject</label><input id="subject" placeholder="e.g. Biology, Chemistry, Physics, GK"></div>
+      <div id="fTopic"><label>Topic (optional)</label><input id="topic" placeholder="e.g. Human Body, Cell, First Aid"></div>
+      <div id="fCount"><label>Questions</label><input id="count" type="number" min="3" max="30" value="10"></div>
+      <div><label>Difficulty</label>
+        <select id="diff"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Mixed</option></select></div>
+      <div><label>Language</label>
+        <select id="lang"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
+      <div><label>Time (minutes)</label><input id="mins" type="number" min="1" max="180" value="10"></div>
+      <div><label>Sahi jawab marks</label><input id="mc" type="number" step="0.25" value="1"></div>
+      <div><label>Galat jawab (negative)</label><input id="mn" type="number" step="0.25" value="0.25"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx);font-size:14px"><input type="checkbox" id="tpCheck" checked style="width:auto"> ✔ Cross-check (galat answer kam, thoda zyada time)</label>
+    <p style="margin-top:14px"><button class="btn" id="btnGen">✨ Test Generate Karo</button></p>
+    <p class="small">Pehli baar: Settings me apni Gemini API key daalo (aistudio.google.com se free milti hai).</p>
+  </div>
+  <div class="card" id="listTopic" hidden>
+    <h2 id="hTopicH">💾 Saved Chapter-wise Tests</h2>
+    <div id="histTopic" class="small"></div>
+  </div>
+
+  <div class="card">
+    <h2>🛟 Backup &amp; Storage</h2>
+    <div class="nav" style="margin:0 0 6px"><button class="btn sec" id="btnBackup">⬇ Backup download</button><button class="btn sec" id="btnRestore">⬆ Backup restore</button><button class="btn sec" id="btnRecover">🔄 Purana data dhundo</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
+    <div class="small" id="dbInfo" style="margin-bottom:6px"></div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="test" hidden>
+  <div class="top">
+    <div><b id="tTitle"></b><div class="small" id="tMarks"></div></div>
+    <div class="timer" id="tTimer">00:00</div>
+    <button class="btn red" id="btnSubmit">Submit Test</button>
+  </div>
+  <div class="tabs" id="secTabs" style="flex-wrap:wrap"></div>
+  <div class="layout">
+    <div class="card">
+      <div class="qno" id="qno"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="nav">
+        <button class="btn sec" id="btnPrev">← Previous</button>
+        <button class="btn sec" id="btnClear">Clear</button>
+        <button class="btn sec" id="btnMark" style="color:var(--mark);border-color:var(--mark)">Mark for Review</button>
+        <button class="btn" id="btnNext">Save & Next →</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="palH">Question Palette</h2>
+      <div class="pal" id="pal"></div>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i>Answered</span>
+        <span><i style="background:var(--bad)"></i>Not answered</span>
+        <span><i style="background:var(--nv)"></i>Not visited</span>
+        <span><i style="background:var(--mark)"></i>Marked</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" hidden>
+  <div class="card">
+    <h2 id="rTitle">Result</h2>
+    <div class="stats" id="rStats"></div>
+    <p id="rCmp" style="margin:12px 0 0;font-weight:600"></p>
+    <div id="rSubj" style="margin-top:14px;overflow-x:auto"></div>
+    <p class="nav">
+      <button class="btn" id="btnRetake">🔁 Retake</button>
+      <button class="btn sec" id="btnRecheck" hidden>🔁 Cross-check dobara (jo check nahi hue)</button>
+      <button class="btn" id="btnRetryWrong" style="background:var(--bad)">❌ Sirf galat wale dobara do</button>
+      <button class="btn sec" id="btnNew">+ Naya Test</button>
+    </p>
+  </div>
+  <div class="card">
+    <h2>Solutions</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><select id="rSec" style="max-width:220px"></select><select id="rFilter" style="max-width:220px">
+      <option value="all">Saare questions</option><option value="wrong">Sirf galat</option><option value="na">Sirf unattempted</option><option value="ok">Sirf sahi</option>
+    </select></div>
+    <div id="rList"></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">Settings</h2>
+  <label>Gemini API Key</label>
+  <input id="key" type="password" placeholder="AIza...">
+  <p class="small">Key sirf aapke browser (localStorage) me save hoti hai. Public website par deploy karne se pehle backend se call karna better hai.</p>
+  <label style="margin-top:10px">Model</label>
+  <input id="model" placeholder="gemini-3.5-flash-lite">
+  <label style="margin-top:10px">Cross-check model (optional)</label>
+  <input id="vmodel" placeholder="khaali = upar wala hi model">
+  <p class="small">Cross-check ke liye alag (behtar) model daaloge to galtiyan zyada pakdi jaati hain, kyunki dono ki galti ek jaisi nahi hoti.</p>
+  <div class="nav" style="margin-top:14px"><button class="btn" id="saveSet">Save</button><button class="btn sec" id="closeSet">Close</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+/* ---------- Storage: IndexedDB (bada quota) + localStorage fallback ---------- */
+const KEYS = ['key','model','vmodel','hist','wrongBank','seen','mockDays','pyqRef','migrated','ytmodel'];
+let DBC = {}, idb = null, dbMode = 'pending';
+const LEG = {};
+KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null){ DBC[k] = JSON.parse(v); LEG[k] = JSON.parse(v) } } catch (e) {} });
+const LS = {
+  get(k, d){ const v = DBC[k]; return v === undefined || v === null ? d : v },
+  set(k, v){
+    v = JSON.parse(JSON.stringify(v)); DBC[k] = v;
+    if (dbMode === 'pending') return true; // load hone se pehle koi bhi write storage me nahi jati
+    if (dbMode === 'idb') return idbPut(k, v);
+    try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e){ console.warn('storage full', e); return false }
+  }
+};
+function idbOpen(){ return new Promise(res => { try { const r = indexedDB.open('mocktest-ai', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null) } catch (e){ res(null) } }) }
+function idbLoadAll(db){ return new Promise(res => { const out = {}; try { const tx = db.transaction('kv'); const c = tx.objectStore('kv').openCursor(); c.onsuccess = e => { const cu = e.target.result; if (cu){ out[cu.key] = cu.value; cu.continue() } }; tx.oncomplete = () => res(out); tx.onerror = tx.onabort = () => res(null) } catch (e){ res(null) } }) }
+function idbPut(k, v){ try { const tx = idb.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.onerror = tx.onabort = () => toast('Save nahi ho paya (storage error). Backup download kar lo.'); return true } catch (e){ console.warn(e); return false } }
+let T = null, timer = null, cur = 0;
+// purana band hua model saved ho to naye default par le aao
+
+
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.x); toast.x = setTimeout(()=>t.classList.remove('on'), 3200) }
+function show(v){ ['home','test','result'].forEach(x => $('#'+x).hidden = x !== v); $('#btnHome').hidden = v === 'home'; window.scrollTo(0,0) }
+const fmt = s => { s = Math.max(0, s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h? h+':' : '') + String(m).padStart(2,'0') + ':' + String(x).padStart(2,'0') };
+const L = i => 'ABCD'[i];
+
+/* ---------- Settings ---------- */
+function openSet(){ $('#key').value = LS.get('key',''); $('#model').value = LS.get('model','gemini-3.5-flash-lite'); $('#vmodel').value = LS.get('vmodel',''); $('#dlg').showModal() }
+$('#btnSet').onclick = openSet;
+$('#closeSet').onclick = () => $('#dlg').close();
+$('#saveSet').onclick = () => { LS.set('key', $('#key').value.trim()); LS.set('model', $('#model').value.trim() || 'gemini-3.5-flash-lite'); LS.set('vmodel', $('#vmodel').value.trim()); $('#dlg').close(); toast('Saved ✓') };
+$('#btnHome').onclick = () => { if (T && !$('#test').hidden && !confirm('Test beech me chhod rahe ho? Progress chala jayega.')) return; stopTimer(); renderHist(); show('home') };
+
+
+/* ---------- Math cleanup (LaTeX -> plain Unicode) ---------- */
+function fx(input){
+  let t = String(input ?? '');
+  const hasTex = /\\[a-zA-Z]|\^\{|_\{|\$|[A-Za-z0-9)]\^\s*[A-Za-z0-9\-−+]|\b[A-Za-z]{1,2}_[A-Za-z0-9]/.test(t);
+  if (!hasTex) return t;
+  const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ','x':'ˣ','°':'°' };
+  const SUB = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ' };
+  const conv = (str, map, mark) => { const c = [...str.trim()]; return c.length && c.every(ch => map[ch]) ? c.map(ch => map[ch]).join('') : (c.length === 1 ? mark + str.trim() : mark + '(' + str.trim() + ')') };
+  const wrap = x => /^(\d+(\.\d+)?|[A-Za-z\u0370-\u03ff]+)$/.test(x.trim()) ? x.trim() : '(' + x.trim() + ')';
+  t = t.replace(/\$\$?/g, '').replace(/\\[()\[\]]/g, '')
+       .replace(/\\left|\\right|\\displaystyle|\\,|\\;|\\!|\\quad|\\qquad/g, ' ')
+       .replace(/\\\{/g, '⟦').replace(/\\\}/g, '⟧')
+       .replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\circ|\\degree/g, '°');
+  for (let k = 0; k < 4; k++) t = t.replace(/\\(?:text|mathrm|mathbf|mathit|textbf|textit|operatorname|mbox)\s*\{([^{}]*)\}/g, '$1');
+  for (let k = 0; k < 4; k++) t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => wrap(a) + '/' + wrap(b));
+  t = t.replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g, (_, n, x) => conv(n, SUP, '^') + '√' + wrap(x))
+       .replace(/\\sqrt\s*\{([^{}]*)\}/g, (_, x) => '√' + wrap(x))
+       .replace(/\\sqrt\s*([A-Za-z0-9])/g, '√$1');
+  const SYM = { pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',lambda:'λ',mu:'μ',omega:'ω',Omega:'Ω',sigma:'σ',Sigma:'Σ',phi:'φ',rho:'ρ',epsilon:'ε',tau:'τ',eta:'η',times:'×',cdot:'·',div:'÷',pm:'±',mp:'∓',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',approx:'≈',infty:'∞',rightarrow:'→',to:'→',leftarrow:'←',Rightarrow:'⇒',Leftarrow:'⇐',leftrightarrow:'↔',propto:'∝',therefore:'∴',angle:'∠',perp:'⊥',parallel:'∥',int:'∫',sum:'∑',partial:'∂',in:'∈',cup:'∪',cap:'∩',ldots:'…',cdots:'⋯',dots:'…',vec:'',hat:'',bar:'',overline:'' };
+  t = t.replace(/\\([A-Za-z]+)/g, (m, w) => w in SYM ? SYM[w] : w);
+  t = t.replace(/\^\s*\{([^{}]*)\}|\^\s*([A-Za-z0-9+\-−°])/g, (_, a, b) => conv(a ?? b, SUP, '^'))
+       .replace(/_\s*\{([^{}]*)\}|_\s*([A-Za-z0-9])/g, (_, a, b) => conv(a ?? b, SUB, '_'));
+  t = t.replace(/[{}]/g, '').replace(/⟦/g, '{').replace(/⟧/g, '}').replace(/\\/g, '').replace(/[ \t]{2,}/g, ' ');
+  return t.trim();
+}
+
+/* ---------- Gemini ---------- */
+let LASTERR = '', RETRY_BASE = 4000, MAXC = 2, active = 0; const waiters = [];
+const acquire = () => active < MAXC ? (active++, Promise.resolve()) : new Promise(r => waiters.push(r));
+const release = () => { const n = waiters.shift(); if (n) n(); else active-- };
+async function askGemini(prompt, opt){
+  opt = opt || {};
+  const key = LS.get('key',''), model = opt.model || LS.get('model','gemini-3.5-flash-lite');
+  const body = {
+    contents: [{ parts: opt.video ? [{ fileData: { fileUri: opt.video.uri }, videoMetadata: { startOffset: opt.video.start + 's', endOffset: opt.video.end + 's' } }, { text: prompt }] : [{ text: prompt }] }],
+    generationConfig: {
+      temperature: opt.temp != null ? opt.temp : 0.8,
+      ...(opt.video ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}),
+      responseMimeType: 'application/json',
+      responseSchema: opt.schema || {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            question: { type: 'STRING' },
+            options: { type: 'ARRAY', items: { type: 'STRING' } },
+            correctIndex: { type: 'INTEGER' },
+            explanation: { type: 'STRING' },
+            topic: { type: 'STRING' }
+          },
+          required: ['question','options','correctIndex','explanation']
+        }
+      }
+    }
+  };
+  let res = null, data = {};
+  for (let k = 0; k < 4; k++){
+    await acquire();
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      });
+      data = await res.json().catch(() => ({}));
+    } catch (e){ res = null; data = { error: { message: 'Internet/network error: ' + e.message } } }
+    finally { release() }
+    if (res && res.ok) break;
+    const msg = (data && data.error && data.error.message) || ('HTTP ' + (res && res.status));
+    const retryable = !res || res.status === 429 || res.status >= 500;
+    if (!retryable || /per day|daily|PerDay/i.test(msg) || k === 3) throw new Error(msg);
+    let wait = Math.min(45000, RETRY_BASE * Math.pow(2, k));
+    const m = msg.match(/retry in ([\d.]+)s/i) || JSON.stringify(data).match(/"retryDelay":\s*"([\d.]+)s"/);
+    if (m) wait = Math.min(60000, Math.ceil(parseFloat(m[1]) * 1000) + 500);
+    toast('Gemini ki limit/dikkat aayi - ' + Math.round(wait / 1000) + ' second ruk kar dobara koshish...');
+    await sleep(wait);
+  }
+  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  if (!text) throw new Error('Gemini ne khaali jawab diya (shayad safety filter). Topic badal ke try karo.');
+  const clean = text.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  return JSON.parse(clean);
+}
+
+function validate(arr){
+  if (!Array.isArray(arr)) throw new Error('Format galat aaya');
+  const out = arr.filter(q => q && typeof q.question === 'string' && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4)
+    .map(q => ({ question: fx(q.question.trim()), options: q.options.map(o => fx(String(o).replace(/^\s*\(?[A-Da-d][\)\.]\s+/, '').trim())), correctIndex: q.correctIndex, explanation: fx(String(q.explanation || '').trim()), topic: String(q.topic || '').replace(/\s+/g, ' ').trim().slice(0, 50) }));
+  if (!out.length) throw new Error('Valid questions nahi mile, dobara try karo');
+  return out;
+}
+
+$('#btnGen').onclick = async () => {
+  if (!LS.get('key','')){ toast('Pehle Gemini API key daalo'); return openSet() }
+  const exam = $('#exam').value, subject = $('#subject').value.trim(), topic = $('#topic').value.trim();
+  const n = Math.min(30, Math.max(3, +$('#count').value || 10));
+  if (!subject){ toast('Subject likho'); return $('#subject').focus() }
+  const diff = $('#diff').value, lang = $('#lang').value;
+  const makePrompt = (count, avoid) => `You are an expert question setter for the ${exam} exam in India.
+Create ${count} NEW multiple-choice questions.
+Subject: ${subject}
+${topic ? 'Topic: ' + topic : 'Topic: cover a good spread of the subject'}
+Difficulty: ${diff}
+Language: ${lang} (if Hinglish, write in Hindi using Roman script).
+${avoid ? 'Already used questions - do NOT repeat or paraphrase any of them:\n' + avoid + '\n' : ''}Rules:
+- Exactly 4 options per question, exactly one correct.
+- Do NOT prefix options with A/B/C/D or numbers.
+- Write ALL maths/science notation in plain text with Unicode symbols, e.g. x², 3n² + 5n, √2, π, 75°, sin(2x), (a + b)/c, H₂O, e^(3x). NEVER use LaTeX, $ signs or backslash commands.
+- correctIndex is 0-based (0-3). Spread correct answers across positions.
+- Questions must be factually accurate, unambiguous and in real exam style. No duplicates.
+- explanation: 1-3 short sentences explaining why the answer is correct.
+- topic: the specific sub-topic of the question in 2-4 words (for a Full Mock, use one of the listed sub-topics), same spelling every time.`;
+  const b = $('#btnGen'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Gemini questions bana raha hai...';
+  try {
+    let qs = await genUnique(subject, n, makePrompt);
+    if ($('#tpCheck').checked){ b.innerHTML = '<span class="spin"></span>Cross-check ho raha hai...'; const st = { replaced: 0 }; qs = await crossCheck(qs, cnt => genUnique(subject, cnt, makePrompt), st); const c2 = chkSummary(qs); toast(`Cross-check: ${c2.ok} pakke, ${st.replaced} badle gaye, ${c2.dt} par shak`) }
+    markSeen(qs);
+    startTest({
+      id: Date.now(), title: `${exam} - ${subject}${topic ? ' (' + topic + ')' : ''}`,
+      questions: qs, durationSec: Math.max(1, +$('#mins').value || 10) * 60,
+      pc: +$('#mc').value || 1, pn: Math.abs(+$('#mn').value || 0)
+    });
+  } catch (e) { toast('Error: ' + e.message) }
+  finally { b.disabled = false; b.textContent = '✨ Test Generate Karo' }
+};
+
+/* ---------- Test ---------- */
+function startTest(cfg){
+  const isFull = !cfg.yt && String(cfg.title).includes('Full Mock');
+  cfg.questions.forEach(q => { if (!q.src) q.src = cfg.yt ? 'yt' : isFull ? 'full' : 'topic' });
+  let mid = cfg.mockId || null;
+  if (!mid && cfg.save !== false){
+    mid = cfg.id;
+    const h = loadHist();
+    h.unshift({ id: cfg.id, title: cfg.title, date: new Date().toISOString(), full: isFull, ...(cfg.yt ? { yt: true, ytUrl: cfg.ytUrl || '' } : {}),
+      questions: cfg.questions, durationSec: cfg.durationSec, pc: cfg.pc, pn: cfg.pn, attempts: [] });
+    saveHist(h);
+  }
+  T = { ...cfg, mockId: mid, qt: cfg.questions.map(() => 0), tsLast: Date.now(), ans: cfg.questions.map(() => null), visited: cfg.questions.map(() => false), marked: cfg.questions.map(() => false), remaining: cfg.durationSec };
+  cur = 0; T.visited[0] = true;
+  $('#tTitle').textContent = T.title;
+  const cs = chkSummary(T.questions);
+  $('#tMarks').textContent = `${T.questions.length} Qs • +${T.pc} / -${T.pn}` + (cs.any ? ` • ✔ ${cs.ok} cross-checked` + (cs.dt ? ` • ⚠ ${cs.dt} par shak` : '') + (cs.un ? ` • ⏳ ${cs.un} check nahi hue` : '') : '');
+  show('test'); renderQ(); renderPal(); tick();
+  stopTimer(); timer = setInterval(tick, 1000);
+}
+function stopTimer(){ clearInterval(timer); timer = null }
+function tick(){
+  $('#tTimer').textContent = fmt(T.remaining);
+  $('#tTimer').classList.toggle('low', T.remaining <= 60);
+  if (T.remaining <= 0){ stopTimer(); toast('Time khatam! Test submit ho gaya'); return finish() }
+  T.remaining--;
+}
+function renderQ(){
+  const q = T.questions[cur];
+  if (q.subject){ const idx = secRange(q.subject); $('#qno').textContent = `${q.subject}  •  Question ${idx.indexOf(cur) + 1} of ${idx.length}` }
+  else $('#qno').textContent = `Question ${cur+1} / ${T.questions.length}`;
+  if (q._rev) $('#qno').textContent += '  •  🔁 Pehle galat hua tha';
+  $('#qtext').textContent = fx(q.question);
+  const box = $('#opts'); box.innerHTML = '';
+  q.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (T.ans[cur] === i ? ' sel' : '');
+    const l = document.createElement('span'); l.className = 'l'; l.textContent = L(i);
+    const t = document.createElement('span'); t.textContent = fx(o);
+    b.append(l, t);
+    b.onclick = () => { T.ans[cur] = T.ans[cur] === i ? null : i; renderQ(); renderPal() };
+    box.append(b);
+  });
+  $('#btnMark').textContent = T.marked[cur] ? 'Unmark Review' : 'Mark for Review';
+  $('#btnPrev').disabled = cur === 0;
+  $('#btnNext').textContent = cur === T.questions.length - 1 ? 'Save' : 'Save & Next →';
+}
+function secRange(name){ const r = []; T.questions.forEach((q, i) => { if (q.subject === name) r.push(i) }); return r }
+function renderSecTabs(){
+  const box = $('#secTabs'); box.innerHTML = '';
+  if (!T.questions.some(q => q.subject)){ box.style.display = 'none'; return }
+  box.style.display = 'flex';
+  const curS = T.questions[cur].subject;
+  [...new Set(T.questions.map(q => q.subject))].forEach(n => {
+    const idx = secRange(n), a = idx.filter(i => T.ans[i] !== null).length;
+    const b = document.createElement('button');
+    b.className = 'tab stab' + (n === curS ? ' on' : '');
+    b.textContent = `${n} (${a}/${idx.length})`;
+    b.onclick = () => go(n === curS ? cur : idx[0]);
+    box.append(b);
+  });
+}
+function renderPal(){
+  renderSecTabs();
+  const p = $('#pal'); p.innerHTML = '';
+  const sub = T.questions[cur].subject;
+  const list = sub ? secRange(sub) : T.questions.map((_, i) => i);
+  $('#palH').textContent = sub ? 'Palette - ' + sub : 'Question Palette';
+  list.forEach((i, pos) => {
+    const b = document.createElement('button');
+    const a = T.ans[i] !== null, m = T.marked[i];
+    let c = !T.visited[i] ? '' : (m ? 'm' : a ? 'a' : 'v');
+    if (m && a) c += ' am';
+    b.className = c + (i === cur ? ' cur' : '');
+    b.textContent = pos + 1;
+    b.onclick = () => go(i);
+    p.append(b);
+  });
+}
+function accrue(){
+  if (!T || !T.qt || !T.tsLast) return;
+  const now = Date.now();
+  T.qt[cur] = (T.qt[cur] || 0) + Math.min(600, (now - T.tsLast) / 1000);
+  T.tsLast = now;
+}
+function go(i){ accrue(); cur = i; T.visited[i] = true; renderQ(); renderPal() }
+$('#btnNext').onclick = () => { if (cur < T.questions.length - 1) go(cur + 1); else { renderPal(); toast('Last question. Submit karne ke liye upar button dabao') } };
+$('#btnPrev').onclick = () => go(cur - 1);
+$('#btnClear').onclick = () => { T.ans[cur] = null; renderQ(); renderPal() };
+$('#btnMark').onclick = () => { T.marked[cur] = !T.marked[cur]; renderQ(); renderPal() };
+$('#btnSubmit').onclick = () => {
+  const left = T.ans.filter(a => a === null).length;
+  if (confirm(left ? `${left} question abhi attempt nahi kiye. Phir bhi submit karna hai?` : 'Test submit karna hai?')) finish();
+};
+window.addEventListener('beforeunload', e => { if (T && !$('#test').hidden){ e.preventDefault(); e.returnValue = '' } });
+
+/* ---------- Result ---------- */
+function score(t){
+  let ok = 0, bad = 0, na = 0;
+  t.questions.forEach((q, i) => { const a = t.ans[i]; if (a === null) na++; else if (a === q.correctIndex) ok++; else bad++ });
+  const marks = +(ok * t.pc - bad * t.pn).toFixed(2);
+  return { ok, bad, na, marks, total: +(t.questions.length * t.pc).toFixed(2), acc: ok + bad ? Math.round(ok / (ok + bad) * 100) : 0 };
+}
+function finish(){
+  stopTimer();
+  accrue();
+  const s = score(T);
+  updateBank(T);
+  const used = T.durationSec - Math.max(0, T.remaining);
+  let att = null;
+  if (T.mockId){
+    const h = loadHist(), e = h.find(x => x.id === T.mockId);
+    if (e){
+      if (e.full && !e.attempts.length){ const ds = LS.get('mockDays', []), td = dayStr(new Date()); if (!ds.includes(td)) ds.push(td); LS.set('mockDays', ds.slice(-800)); updStreak() }
+      e.attempts.push({ date: new Date().toISOString(), ans: T.ans, s, used, qt: (T.qt || []).map(x => Math.round(x)), mk: T.marked || [] });
+      att = e.attempts.length - 1;
+      saveHist(h);
+    }
+  }
+  showResult(T, s, used, att);
+}
+function showResult(t, s, used, att){
+  $('#rTitle').textContent = 'Result: ' + t.title + (att != null ? `  (Attempt ${att + 1})` : '');
+  const cmp = $('#rCmp'); cmp.textContent = '';
+  if (att > 0 && t.mockId){
+    const e = loadHist().find(x => x.id === t.mockId), p = e && e.attempts[att - 1];
+    if (p){ const d = +(s.marks - p.s.marks).toFixed(2); cmp.textContent = `Pichla attempt: ${p.s.marks}/${p.s.total}  →  Ab: ${s.marks}/${s.total}  (${d >= 0 ? '+' : ''}${d})`; cmp.style.color = d >= 0 ? 'var(--ok)' : 'var(--bad)' }
+  }
+  const items = [['Score', `${s.marks} / ${s.total}`], ['Sahi', s.ok], ['Galat', s.bad], ['Unattempted', s.na], ['Accuracy', s.acc + '%']];
+  if (used != null) items.push(['Time', fmt(used)]);
+  $('#rStats').innerHTML = '';
+  items.forEach(([k, v]) => { const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = v; d.append(b, k); $('#rStats').append(d) });
+  renderSubj(t);
+  $('#btnRetryWrong').hidden = !(s.bad > 0);
+  $('#btnRecheck').hidden = !(t.mockId && t.questions.some(q => q.chk === 'unchecked'));
+  $('#rFilter').value = 'all';
+  T = t; // keep reference for retake
+  renderReview(); show('result');
+}
+function renderReview(){
+  const f = $('#rFilter').value, sc = $('#rSec').value || 'all', box = $('#rList'); box.innerHTML = '';
+  T.questions.forEach((q, i) => {
+    const a = T.ans[i], st = a === null ? 'na' : a === q.correctIndex ? 'ok' : 'wrong';
+    if (f !== 'all' && f !== st) return;
+    if (sc !== 'all' && q.subject !== sc) return;
+    const d = document.createElement('div'); d.style.cssText = 'border-top:1px solid var(--bd);padding:14px 0';
+    const h = document.createElement('div'); h.className = 'qno'; h.textContent = `Q${i+1}` + (q.subject ? ' • ' + q.subject : '');
+    const tg = document.createElement('span'); tg.className = 'tag ' + (st === 'ok' ? 'ok' : st === 'wrong' ? 'bad' : 'na'); tg.textContent = st === 'ok' ? 'Sahi' : st === 'wrong' ? 'Galat' : 'Unattempted'; h.append(tg);
+    const extra = (txt, cls) => { const e = document.createElement('span'); e.className = 'tag ' + (cls || 'na'); e.textContent = txt; h.append(e) };
+    if (q.topic) extra('📌 ' + q.topic);
+    if (q.chk === 'ok') extra('✔ Cross-checked', 'ok');
+    if (q.chk === 'unchecked') extra('⏳ Cross-check nahi hua');
+    if (q.chk === 'doubt') extra('⚠ Shak: ' + (q.chkNote || 'jawab pakka nahi') + ' - book se check karo', 'bad');
+    if (T.qt && T.qt[i] != null) extra('⏱ ' + fmtSec(T.qt[i]));
+    if (T.marked && T.marked[i]) extra('🚩 Review mark');
+    const qt = document.createElement('div'); qt.className = 'qtext'; qt.style.fontSize = '16px'; qt.textContent = fx(q.question);
+    d.append(h, qt);
+    q.options.forEach((o, j) => {
+      const r = document.createElement('div'); r.className = 'opt' + (j === q.correctIndex ? ' right' : (j === a ? ' wrong' : '')); r.style.cursor = 'default';
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = L(j);
+      const t = document.createElement('span'); t.textContent = fx(o) + (j === a ? '  (aapka jawab)' : '');
+      r.append(l, t); d.append(r);
+    });
+    if (q.explanation){ const e = document.createElement('div'); e.className = 'expl'; e.textContent = '💡 ' + fx(q.explanation); d.append(e) }
+    box.append(d);
+  });
+  if (!box.children.length) box.textContent = 'Is filter me koi question nahi.';
+}
+$('#rFilter').onchange = renderReview;
+$('#rSec').onchange = renderReview;
+$('#btnRecheck').onclick = async () => {
+  const idx = T.questions.map((q, i) => i).filter(i => T.questions[i].chk === 'unchecked'); if (!idx.length) return;
+  const b = $('#btnRecheck'); b.disabled = true; b.textContent = 'Cross-check ho raha hai...';
+  try {
+    const vd = await verifyBatch(idx.map(i => T.questions[i]));
+    const h = loadHist(), e = h.find(x => x.id === T.mockId);
+    idx.forEach((i, k) => { [T.questions[i], e && e.questions[i]].forEach(q => { if (q){ q.chk = vd[k].chk; if (vd[k].note) q.chkNote = vd[k].note; else delete q.chkNote } }) });
+    if (e) saveHist(h);
+    const left = T.questions.filter(q => q.chk === 'unchecked').length, dt = vd.filter(v => v.chk === 'doubt').length;
+    toast(`Cross-check: ${vd.length - left - dt} pakke, ${dt} par shak` + (left ? `, ${left} abhi bhi nahi ho paye (${String(LASTERR).slice(0, 80)})` : ''));
+    renderReview(); $('#btnRecheck').hidden = !left;
+  } catch (err){ toast('Error: ' + err.message) }
+  finally { b.disabled = false; b.textContent = '🔁 Cross-check dobara (jo check nahi hue)' }
+};
+$('#btnNew').onclick = () => { renderHist(); show('home') };
+$('#btnRetake').onclick = () => startTest({ id: Date.now(), mockId: T.mockId || null, save: !!T.mockId, title: T.title, questions: T.questions, durationSec: T.durationSec, pc: T.pc, pn: T.pn });
+
+
+/* ---------- Full Mock (Army Nursing Assistant pattern) ---------- */
+const ANA = [
+  { name: 'General Knowledge', style: "One-line fact-recall questions with short options. Typical types: awards and who won them, abbreviations (including 'which is NOT correctly abbreviated'), important days and dates, 'which pair is NOT correctly matched', first-in-India / records, Olympics and sports, international organizations, Indian Armed Forces facts, famous personalities, general science trivia. Easy to moderate. Prefer well-established facts, avoid anything that depends on very recent news.", n: 10,
+    syl: 'India and its neighbouring countries (history, culture, geography, who is who), abbreviations, sports, awards and prizes, terminology, Indian Armed Forces, continents and sub-continents, inventions and discoveries, Constitution of India, international organizations, books and authors, important recent events in India and the world, prominent personalities',
+    topics: ['India and neighbouring countries: history','India and neighbouring countries: culture','India and neighbouring countries: geography','Who is who: prominent personalities','Abbreviations','Sports','Awards and prizes','Terminology','Indian Armed Forces','Continents and sub-continents','Inventions and discoveries','Constitution of India','International organizations','Books and authors','Important events in India','Important world events'],
+    extra: ['Indian polity','Science and technology','Important days and dates','Countries, capitals and currencies'] },
+  { name: 'Mathematics', style: "Class 7-10 level, solved in under a minute WITHOUT a calculator, 1-2 steps only: fractions and equivalent fractions, square and cube roots, prime factorisation (e.g. smallest number to divide/multiply to get a perfect cube), HCF and LCM, ratio and proportion (third proportional, mean proportional), percentage, simple algebra, mensuration formulas, standard trigonometric values. Only when the sub-topic itself asks for it, use direct-formula Class 11-12 items (value of a 2x2 determinant, derivative or integral of a simple function, probability of a simple event). Use small numbers. NEVER write long chains of BODMAS/arithmetic like '560 divided by 16 plus 12 times 5'.", n: 5,
+    syl: 'Algebra, matrices and determinants, analytical geometry, trigonometry, integral calculus, differential calculus, probability and statistics, number systems, fundamental arithmetical operations, mensuration, area, volume and surface area',
+    topics: ['Algebra','Matrices and determinants','Analytical geometry','Trigonometry','Integral calculus','Differential calculus','Probability','Statistics','Number systems','Fundamental arithmetical operations','Mensuration','Area, volume and surface area'],
+    extra: ['Percentage','Ratio and proportion','Profit and loss','Average','Time and work'] },
+  { name: 'Physics', style: "Class 9-10 CBSE level, 1-2 line stems, no derivations. Typical types: how a quantity changes when another is doubled or halved (kinetic energy, gravitation, force), 'give the reason' conceptual questions (inertia, Newton's laws), units and values of constants (G, g), simple one-step numericals, circuits and Ohm's law, sound and light basics.", n: 5,
+    syl: 'Physical properties and states of matter, mass, weight, volume, density and specific gravity, principle of Archimedes, pressure and barometer, motion, velocity and acceleration, Newton laws of motion, force and momentum, parallelogram of forces, stability and equilibrium of bodies, gravitation, work, power and energy, heat and its effects, sound waves, reflection and refraction, spherical mirrors and lenses, magnets, static and current electricity, conductors and non-conductors, Ohm law, simple electrical circuits, heating',
+    topics: ['Physical properties and states of matter','Mass, weight, volume, density and specific gravity','Principle of Archimedes','Pressure and barometer','Motion: velocity and acceleration','Newton laws of motion','Force and momentum','Parallelogram of forces','Stability and equilibrium of bodies','Gravitation','Work, power and energy','Heat and its effects','Sound waves and their properties','Reflection and refraction','Spherical mirrors and lenses','Types and properties of magnets','Static electricity','Current electricity','Conductors and non-conductors','Ohm law','Simple electrical circuits and heating effect'],
+    extra: ['Units and measurements'] },
+  { name: 'Biology', style: "Class 9-10 NCERT direct fact recall, one-line stems with short options. Typical types: organ and its function or the disease its failure causes, vitamins and deficiency diseases, blood groups, nutrition and balanced diet, microbes and their uses, immunisation, diagnostic tests (like ECG), skin, human body systems, ecology. Some options may be 'All of the above' or 'None of these'.", n: 15,
+    syl: 'Basic biology, life processes, study of birds, human beings, uniqueness of the human body, food and health, necessity of balanced diet, wasteful food practices, food yield, essentials for good health, cycles of materials, ecological balance, living resources, habitat and organisms, adaptation',
+    topics: ['Basic biology: cell and tissues','Life processes: nutrition','Life processes: respiration','Life processes: transportation','Life processes: excretion','Life processes: control and coordination','Study of birds','Human body systems','Uniqueness of the human body','Food and health','Necessity of balanced diet','Wasteful food practices','Food yield','Essentials for good health','Cycles of materials','Ecological balance','Living resources','Habitat and organisms','Adaptation'],
+    extra: ['Plant kingdom','Animal kingdom','Heredity basics','Reproduction','Diseases and prevention'] },
+  { name: 'Chemistry', style: "Mostly Class 9-10 NCERT core with some Class 11-12 concepts; it is the hardest section. Typical types: definitions and 'which statement is FALSE', products of reactions, acid and base strength, valency, atomic structure and quantum numbers, periodic table trends, fuels and octane rating, basic organic chemistry. Stems may use 'not' or 'false'; about half concept-based, half recall.", n: 15,
+    syl: 'Physical and chemical changes, elements, mixtures and compounds, symbols, formulae and simple chemical equations, laws of chemical combination, properties of air and water, preparation and properties of hydrogen, oxygen, nitrogen and carbon dioxide, oxidation and reduction, acids, bases and salts, carbon and its forms, natural and artificial fertilizers, structure of atom, atomic, equivalent and molecular weights, valency',
+    topics: ['Physical and chemical changes','Elements, mixtures and compounds','Symbols, formulae and chemical equations','Laws of chemical combination','Properties of air','Properties of water','Hydrogen','Oxygen','Nitrogen','Carbon dioxide','Oxidation and reduction','Acids, bases and salts','Carbon and its forms','Natural and artificial fertilizers','Structure of atom','Atomic, equivalent and molecular weights','Valency'],
+    extra: ['Periodic table','Metals and non-metals'] }
+];
+
+
+/* ---------- Cross-check: Gemini se bane questions ko dobara, bina answer dekhe, solve karwana ---------- */
+const VSCHEMA = { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'INTEGER' }, answerIndex: { type: 'INTEGER' }, status: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['id', 'answerIndex', 'status'] } };
+async function verifyBatch(list){
+  const out = [];
+  const chunks = []; for (let i = 0; i < list.length; i += 8) chunks.push(list.slice(i, i + 8));
+  const res = await Promise.all(chunks.map(c => verifyChunk(c)));
+  res.forEach(r => out.push(...r));
+  return out;
+}
+async function verifyChunk(list){
+  const perms = list.map(() => shuffle([0, 1, 2, 3]));
+  const items = list.map((q, i) => ({ id: i + 1, question: q.question, options: perms[i].map(j => q.options[j]) }));
+  const prompt = `You are a strict, careful answer-key checker for Indian competitive exams (10+2 / NCERT-CBSE level).
+For EACH question below, work out the correct answer yourself from facts and first principles. Do not guess and do not assume any option is right.
+Return a JSON array with one object per question: {"id": <same id>, "answerIndex": <0-3 index of the correct option as listed, or -1 if no option is correct>, "status": one of "ok" | "ambiguous" | "no_correct" | "wrong_question" | "outdated", "note": <max 12 words>}.
+Status rules: "ok" = exactly one option is clearly correct; "ambiguous" = more than one option is defensible; "no_correct" = no option is correct; "wrong_question" = question is unclear or factually wrong; "outdated" = the answer depends on facts that change over time or that you are not sure of.
+Questions:
+${JSON.stringify(items)}`;
+  const model = LS.get('vmodel', '') || undefined;
+  for (let t = 0; t < 2; t++){
+    try {
+      const arr = await askGemini(prompt, { schema: VSCHEMA, temp: 0.1, model });
+      const by = {}; (Array.isArray(arr) ? arr : []).forEach(v => { if (v && Number.isInteger(v.id)) by[v.id] = v });
+      return list.map((q, i) => {
+        const v = by[i + 1];
+        if (!v || !Number.isInteger(v.answerIndex)) return { chk: 'unchecked' };
+        const orig = v.answerIndex >= 0 && v.answerIndex < 4 ? perms[i][v.answerIndex] : -1;
+        if (v.status === 'ok' && orig === q.correctIndex) return { chk: 'ok' };
+        const why = v.status !== 'ok' ? ({ ambiguous: 'ek se zyada option sahi lag sakte hain', no_correct: 'koi option sahi nahi mila', wrong_question: 'question ya fact galat/ajeeb', outdated: 'jawab badalne wala ya pakka nahi' }[v.status] || 'pakka nahi') : 'doosre check ka jawab alag aaya';
+        return { chk: 'doubt', note: why + (v.note ? ' (' + String(v.note).slice(0, 80) + ')' : '') };
+      });
+    } catch (e){ LASTERR = e.message; if (/per day|daily|API key|not valid/i.test(e.message)) break; await sleep(1500) }
+  }
+  return list.map(() => ({ chk: 'unchecked' }));
+}
+function applyVerdict(list, vd){ list.forEach((q, i) => { q.chk = vd[i].chk; if (vd[i].note) q.chkNote = vd[i].note; else delete q.chkNote }) }
+async function crossCheck(list, regen, stats){
+  const cur = list.map(q => ({ ...q }));
+  applyVerdict(cur, await verifyBatch(cur));
+  for (let round = 0; round < 2; round++){
+    const bad = cur.map((q, i) => i).filter(i => cur[i].chk === 'doubt');
+    if (!bad.length) break;
+    let fresh = [];
+    try { fresh = await regen(bad.length, bad.map(i => cur[i])) } catch (e){ break }
+    if (!fresh.length) break;
+    fresh = fresh.map(q => ({ ...q })); applyVerdict(fresh, await verifyBatch(fresh));
+    const good = fresh.filter(q => q.chk === 'ok');
+    bad.slice(0, good.length).forEach((idx, k) => { cur[idx] = good[k]; stats.replaced++ });
+  }
+  return cur;
+}
+function chkSummary(qs){
+  const n = qs.filter(q => q.chk), ok = n.filter(q => q.chk === 'ok').length, dt = n.filter(q => q.chk === 'doubt').length, un = n.filter(q => q.chk === 'unchecked').length;
+  return { any: n.length > 0, ok, dt, un };
+}
+
+/* ---------- Syllabus coverage ---------- */
+function mapTopicSec(sec, t){
+  const nt = norm(t || ''); if (!sec || !nt) return null;
+  const all = [...sec.topics.map(x => ({ x, off: true })), ...sec.extra.map(x => ({ x, off: false }))];
+  let f = all.find(o => norm(o.x) === nt); if (f) return f;
+  f = all.find(o => { const n = norm(o.x); return n.includes(nt) || nt.includes(n) }); if (f) return f;
+  const tt = toks(t); let best = null, bs = 0;
+  all.forEach(o => { const v = sim(tt, toks(o.x)); if (v > bs){ bs = v; best = o } });
+  return bs >= 0.5 ? best : null;
+}
+function covMap(){
+  const m = {}; ANA.forEach(a => { m[a.name] = {}; [...a.topics, ...a.extra].forEach(t => m[a.name][t] = 0) });
+  loadHist().filter(x => x.full).forEach(x => x.questions.forEach(q => {
+    if (q._rev) return;
+    const sec = ANA.find(a => a.name === q.subject), r = sec && mapTopicSec(sec, q.topic);
+    if (r) m[sec.name][r.x]++;
+  }));
+  return m;
+}
+function pickTopics(sec, n){
+  const cm = covMap()[sec.name];
+  const cand = [...sec.topics.map(t => ({ t, s: cm[t] })), ...sec.extra.map(t => ({ t, s: cm[t] + 3 }))];
+  return cand.map(c => ({ ...c, r: c.s + Math.random() * 0.9 })).sort((a, b) => a.r - b.r).slice(0, n).map(c => c.t);
+}
+function updCover(){
+  const el = $('#covInfo'); if (!el) return;
+  const cm = covMap(); let tot = 0, got = 0;
+  ANA.forEach(a => a.topics.forEach(t => { tot++; if (cm[a.name][t] > 0) got++ }));
+  el.textContent = got === tot ? `📚 Syllabus coverage: ${got}/${tot} - poora official syllabus ab tak ke mocks mein aa chuka ✅` : `📚 Syllabus coverage: ${got}/${tot} official topics ab tak ke mocks mein aa chuke. Baaki ${tot - got} topics naye mocks mein pehle aayenge.`;
+}
+
+
+/* ---------- Daily streak ---------- */
+const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function updStreak(){
+  const el = $('#streakInfo'); if (!el) return;
+  const days = new Set(LS.get('mockDays', [])), today = new Date(), d = new Date(today);
+  if (!days.has(dayStr(d))) d.setDate(d.getDate() - 1);
+  let n = 0; while (days.has(dayStr(d))){ n++; d.setDate(d.getDate() - 1) }
+  el.textContent = (days.has(dayStr(today)) ? '✅ Aaj ka mock ho gaya.' : '⏳ Aaj ka mock baaki hai.') + (n ? `  🔥 Streak: ${n} din` : '');
+}
+
+/* ---------- No-repeat questions ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const norm = t => String(t).toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const STOP = new Set('the and for are was were with what which who whom whose that this these those from into onto than then has have had not but all any can will would should could does did its their there here also been being per via value following correct incorrect true false statement'.split(' '));
+const toks = t => new Set(norm(t).split(' ').filter(w => w && !STOP.has(w) && (w.length > 2 || /\d/.test(w))));
+const sim = (a, b) => { let i = 0; a.forEach(x => { if (b.has(x)) i++ }); return i / ((a.size + b.size - i) || 1) };
+const seenList = () => LS.get('seen', []);
+function updSeen(){ const el = $('#seenInfo'); if (el) el.textContent = `Ab tak ${seenList().length} unique questions ban chuke hain. Naye tests me inhe repeat nahi kiya jayega.` }
+function markSeen(qs){ const l = seenList(); qs.forEach(q => l.push({ k: q._k, t: q.question.slice(0, 110) })); LS.set('seen', l.slice(-9000)); updSeen() }
+
+async function genUnique(keyName, n, makePrompt, fix){
+  const k = norm(keyName);
+  const seen = seenList().filter(x => x.k === k);
+  const seenTok = seen.map(x => toks(x.t));
+  const got = [], gotTok = [];
+  let lastErr = null;
+  for (let attempt = 0; attempt < 6 && got.length < n; attempt++){
+    const need = n - got.length;
+    const count = attempt ? need + 3 : need;
+    const avoid = [...seen.slice(-40).map(x => x.t), ...got.map(g => g.question)].map(t => '- ' + t.slice(0, 90)).join('\n');
+    let arr;
+    try { arr = validate(await askGemini(makePrompt(count, avoid, got))); if (fix) arr = arr.map(fix) }
+    catch (e){ lastErr = e; LASTERR = e.message; if (/per day|daily|API key|not valid|no longer available/i.test(e.message)) break; await sleep(1500); continue }
+    for (const q of arr){
+      if (got.length >= n) break;
+      const tk = toks(q.question);
+      const thr = attempt >= 3 ? 0.92 : 0.7;
+      if (seenTok.some(x => sim(tk, x) > thr) || gotTok.some(x => sim(tk, x) > thr)) continue;
+      got.push({ ...q, _k: k }); gotTok.push(tk);
+    }
+  }
+  if (!got.length) throw lastErr || new Error('Naye unique questions nahi ban paye, dobara try karo');
+  return got;
+}
+
+function setTab(t){
+  ['full','topic','yt','wrong','analysis'].forEach(x => {
+    $('#panel' + x[0].toUpperCase() + x.slice(1)).hidden = x !== t;
+    $('#tab' + x[0].toUpperCase() + x.slice(1)).classList.toggle('on', x === t);
+  });
+  $('#listFull').hidden = t !== 'full'; $('#listTopic').hidden = t !== 'topic'; $('#listYt').hidden = t !== 'yt';
+}
+$('#tabFull').onclick = () => setTab('full');
+$('#tabTopic').onclick = () => setTab('topic');
+$('#tabYt').onclick = () => { setTab('yt'); renderHist() };
+$('#tabAnalysis').onclick = () => { setTab('analysis'); renderAnalysis() };
+$('#tabWrong').onclick = () => { setTab('wrong'); renderWrong() };
+$('#btnFull').onclick = () => {
+  if (!LS.get('key','')){ toast('Pehle Gemini API key daalo'); return openSet() }
+  fullMock();
+};
+
+function genSection(sec, diff, lang, ref, chosen){
+  const make = (count, avoid, got) => {
+    const have = new Set((got || []).map(g => g.topic));
+    let want = chosen.filter(t => !have.has(t));
+    if (!want.length) want = shuffle(chosen);
+    const list = want.slice(0, count), more = count - list.length;
+    return `You are an expert question setter for the Indian Army Soldier Nursing Assistant recruitment written exam (10+2 science / NCERT-CBSE level).
+Create ${count} NEW multiple-choice questions for the section: ${sec.name}.
+Style: match the real exam. Section style guide: ${sec.style}
+Follow the pattern, difficulty and wording of previous-year (PYQ) papers - short, direct questions, NOT long puzzles.
+Cover these official syllabus sub-topics with EXACTLY ONE question per sub-topic, and write the sub-topic in the "topic" field exactly as given here:
+${list.map((t, i) => (i + 1) + '. ' + t).join('\n')}
+${more > 0 ? 'Then add ' + more + ' more questions on other sub-topics from this list (use the exact sub-topic name in the topic field): ' + chosen.join('; ') + '\n' : ''}Full section syllabus for reference: ${sec.syl}
+${ref ? 'Previous-year questions supplied by the candidate (learn style, topics and difficulty only; NEVER copy or lightly reword them):\n' + ref + '\n' : ''}${avoid ? 'Already used questions - do NOT repeat or paraphrase any of them:\n' + avoid + '\n' : ''}Difficulty: ${diff}
+Language: ${lang} (if Hinglish, write in Hindi using Roman script).
+Rules:
+- Exactly 4 options per question, exactly one correct.
+- Do NOT prefix options with A/B/C/D or numbers.
+- Write ALL maths/science notation in plain text with Unicode symbols, e.g. x², 3n² + 5n, √2, π, 75°, sin(2x), (a + b)/c, H₂O, e^(3x). NEVER use LaTeX, $ signs or backslash commands.
+- correctIndex is 0-based (0-3). Spread correct answers across positions.
+- Questions must be factually accurate and unambiguous. Prefer stable facts over time-sensitive news.
+- explanation: 1-3 short sentences explaining why the answer is correct.
+- topic: the exact sub-topic name from the list above.`;
+  };
+  const fix = q => { const r = mapTopicSec(sec, q.topic); if (r) q.topic = r.x; return q };
+  return genUnique(sec.name, sec.n, make, fix).then(qs => qs.map(q => ({ ...q, subject: sec.name })));
+}
+
+async function fullMock(){
+  const diff = $('#fmDiff').value, lang = $('#fmLang').value;
+  const ref = $('#pyqRef').value.trim().slice(0, 6000);
+  const poora = $('#fmSyllabus').checked, check = $('#fmCheck').checked, stats = { replaced: 0 };
+  const secN = sec => poora ? sec.topics.length : sec.n;
+  const b = $('#btnFull'); b.disabled = true;
+  let done = 0;
+  const upd = () => b.innerHTML = `<span class="spin"></span>${poora ? 'Poora syllabus mock' : 'Full mock'} ban raha hai${check ? ' + cross-check' : ''}... (${done}/${ANA.length} sections)`;
+  upd();
+  try {
+    const bank = (!poora && $('#mixWrong').checked) ? getBank().filter(b => b.src === 'full') : [];
+    const revBy = {};
+    ANA.forEach(sec => {
+      const cand = shuffle(bank.filter(b => b.subject === sec.name)).sort((a, c) => (c.n || 1) - (a.n || 1)).slice(0, Math.ceil(sec.n * 0.3));
+      revBy[sec.name] = cand.map(b => ({ ...reshuffle(b), _rev: true }));
+    });
+    const parts = await Promise.all(ANA.map(sec => {
+      const rev = revBy[sec.name], need = secN(sec) - rev.length;
+      const chosen = need > 0 ? (poora ? sec.topics.slice() : pickTopics(sec, need)) : [];
+      const mkSec = (n, ch) => genSection({ ...sec, n }, diff, lang, ref, ch);
+      let p = need > 0 ? mkSec(need, chosen) : Promise.resolve([]);
+      if (check && need > 0) p = p.then(r => crossCheck(r, (cnt, flagged) => { const tp = flagged.map(q => q.topic).filter(t => chosen.includes(t)); return mkSec(cnt, tp.length ? tp : chosen) }, stats));
+      return p.then(r => { done++; upd(); return [...rev, ...r] });
+    }));
+    const qs = parts.flat();
+    markSeen(qs.filter(q => !q._rev));
+    const mins = Math.max(1, +$('#fmMins').value || 60) * 60;
+    startTest({
+      id: Date.now(), fresh: true, title: poora ? 'Army Nursing Assistant - Full Mock (Poora Syllabus)' : 'Army Nursing Assistant - Full Mock',
+      questions: qs, durationSec: poora ? Math.max(mins, qs.length * 72) : mins,
+      pc: +$('#fmMc').value || 4, pn: Math.abs(+$('#fmMn').value || 0)
+    });
+    const total = ANA.reduce((a, x) => a + secN(x), 0);
+    const cs = chkSummary(qs);
+    if (qs.length < total) toast(`Sirf ${qs.length}/${total} naye unique questions ban paye`);
+    else if (cs.any) toast(`Cross-check: ${cs.ok} pakke, ${stats.replaced} badle gaye, ${cs.dt} par shak` + (cs.un ? `, ${cs.un} check NAHI ho paye (${String(LASTERR).slice(0, 90)}). Solutions screen par 'Cross-check dobara' dabao.` : ''));
+  } catch (e) { toast('Error: ' + e.message) }
+  finally { b.disabled = false; b.textContent = '▶ Start Full Mock' }
+}
+
+function renderSubj(t){
+  const box = $('#rSubj'); box.innerHTML = '';
+  const sel = $('#rSec'); sel.innerHTML = '';
+  if (!t.questions.some(q => q.subject)){ sel.style.display = 'none'; return }
+  const names = [...new Set(t.questions.map(q => q.subject))];
+  sel.style.display = '';
+  ['all', ...names].forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n === 'all' ? 'Saare sections' : n; sel.append(o) });
+  const tbl = document.createElement('table');
+  tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:14px';
+  const head = ['Section', 'Questions', 'Sahi', 'Galat', 'Chhode', 'Marks'];
+  const hr = document.createElement('tr');
+  head.forEach(h => { const th = document.createElement('th'); th.textContent = h; th.style.cssText = 'text-align:left;padding:8px;border-bottom:2px solid var(--bd)'; hr.append(th) });
+  tbl.append(hr);
+  names.forEach(n => {
+    let ok = 0, bad = 0, na = 0, tot = 0;
+    t.questions.forEach((q, i) => { if (q.subject !== n) return; tot++; const a = t.ans[i]; if (a === null || a === undefined) na++; else if (a === q.correctIndex) ok++; else bad++ });
+    const marks = +(ok * t.pc - bad * t.pn).toFixed(2);
+    const tr = document.createElement('tr');
+    [n, tot, ok, bad, na, marks + ' / ' + +(tot * t.pc).toFixed(2)].forEach(v => { const td = document.createElement('td'); td.textContent = v; td.style.cssText = 'padding:8px;border-bottom:1px solid var(--bd)'; tr.append(td) });
+    tbl.append(tr);
+  });
+  box.append(tbl);
+}
+
+
+/* ---------- Galat questions bank ---------- */
+const titleCase = x => String(x || '').replace(/\b\w/g, c => c.toUpperCase());
+function reshuffle(b){
+  const idx = shuffle([0, 1, 2, 3]);
+  return { question: b.question, explanation: b.explanation, topic: b.topic || '', src: b.src, subject: b.subject || titleCase(b._k) || 'Other',
+           options: idx.map(i => b.options[i]), correctIndex: idx.indexOf(b.correctIndex) };
+}
+function buildRevision(list){
+  const order = ANA.map(x => x.name);
+  const names = [...new Set(list.map(b => b.subject || titleCase(b._k) || 'Other'))].sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  const qs = [];
+  names.forEach(n => shuffle(list.filter(b => (b.subject || titleCase(b._k) || 'Other') === n)).forEach(b => qs.push(reshuffle(b))));
+  return qs;
+}
+function getBank(){
+  const bank = LS.get('wrongBank', []);
+  if (!bank.some(b => !b.src)) return bank;
+  const inFull = new Set(), inTopic = new Set();
+  loadHist().forEach(x => { const set = x.full ? inFull : inTopic; x.questions.forEach(q => set.add(norm(q.question))) });
+  const names = ANA.map(a => a.name);
+  bank.forEach(b => { if (!b.src){ const k = norm(b.question); b.src = inFull.has(k) ? 'full' : inTopic.has(k) ? 'topic' : (names.includes(b.subject) ? 'full' : 'topic') } });
+  LS.set('wrongBank', bank);
+  return LS.get('wrongBank', []);
+}
+function updateBank(t){
+  const bank = getBank();
+  t.questions.forEach((q, i) => {
+    const a = t.ans[i];
+    if (a === null || a === undefined) return;
+    const key = norm(q.question), idx = bank.findIndex(b => norm(b.question) === key);
+    if (a === q.correctIndex){ if (idx >= 0) bank.splice(idx, 1) }
+    else if (idx >= 0) bank[idx].n = (bank[idx].n || 1) + 1;
+    else bank.push({ question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation, topic: q.topic || '', src: q.src || (String(t.title).includes('Full Mock') ? 'full' : 'topic'), subject: q.subject || titleCase(q._k) || 'Other', n: 1 });
+  });
+  LS.set('wrongBank', bank.slice(-500));
+  renderWrong();
+}
+let wrongSub = 'full';
+function renderWrong(){
+  const all = getBank();
+  const nf = all.filter(b => b.src === 'full').length, ny = all.filter(b => b.src === 'yt').length, nt = all.length - nf - ny;
+  $('#tabWrong').innerHTML = `❌ Galat Questions<br><span class="small">Full ${nf} • Chapter ${nt} • YT ${ny}</span>`;
+  $('#subFull').textContent = `🎯 Full Mock ke galat (${nf})`; $('#subTopic').textContent = `📚 Chapter-wise ke galat (${nt})`; $('#subYt').textContent = `🎬 YouTube ke galat (${ny})`; $('#subYt').classList.toggle('on', wrongSub === 'yt');
+  $('#subFull').classList.toggle('on', wrongSub === 'full'); $('#subTopic').classList.toggle('on', wrongSub === 'topic');
+  const bank = all.filter(b => b.src === wrongSub);
+  const box = $('#wrongBody'); box.innerHTML = '';
+  $('#wrongCtl').style.display = bank.length ? '' : 'none';
+  if (!bank.length){ box.textContent = wrongSub === 'full' ? 'Full Mock ka koi galat question nahi hai. Full Mock do - jo galat honge woh yahan jama honge.' : wrongSub === 'yt' ? 'YouTube mocks ka koi galat question nahi hai.' : 'Chapter-wise tests ka koi galat question nahi hai.'; return }
+  const counts = {}; bank.forEach(b => counts[b.subject] = (counts[b.subject] || 0) + 1);
+  const names = Object.keys(counts);
+  names.forEach(n => { const d = document.createElement('div'); d.textContent = `${n}: ${counts[n]} question`; box.append(d) });
+  const sel = $('#wrongSec'), prev = sel.value; sel.innerHTML = '';
+  ['all', ...names].forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n === 'all' ? `Saare sections (${bank.length})` : `${n} (${counts[n]})`; sel.append(o) });
+  if (['all', ...names].includes(prev)) sel.value = prev;
+}
+$('#subFull').onclick = () => { wrongSub = 'full'; renderWrong() };
+$('#subTopic').onclick = () => { wrongSub = 'topic'; renderWrong() };
+$('#subYt').onclick = () => { wrongSub = 'yt'; renderWrong() };
+$('#btnWrongStart').onclick = () => {
+  const bank = getBank().filter(b => b.src === wrongSub), sec = $('#wrongSec').value;
+  const list = bank.filter(b => sec === 'all' || b.subject === sec);
+  if (!list.length) return toast('Koi galat question nahi mila');
+  const qs = buildRevision(list);
+  startTest({ id: Date.now(), save: false, title: 'Galat Questions Revision', questions: qs, durationSec: qs.length * 60, pc: +$('#fmMc').value || 4, pn: Math.abs(+$('#fmMn').value || 0) });
+};
+$('#btnWrongClear').onclick = () => { if (confirm((wrongSub === 'full' ? 'Full Mock' : wrongSub === 'yt' ? 'YouTube' : 'Chapter-wise') + ' ke galat questions ki list delete karni hai?')){ LS.set('wrongBank', getBank().filter(b => b.src !== wrongSub)); renderWrong() } };
+$('#btnRetryWrong').onclick = () => {
+  const wrong = T.questions.filter((q, i) => T.ans[i] !== null && T.ans[i] !== q.correctIndex);
+  if (!wrong.length) return toast('Koi galat question nahi hai');
+  const qs = buildRevision(wrong);
+  startTest({ id: Date.now(), save: false, title: 'Galat Questions Revision', questions: qs, durationSec: qs.length * 60, pc: T.pc, pn: T.pn });
+};
+
+
+/* ---------- Analysis ---------- */
+const fmtSec = x => { x = Math.round(x || 0); return x >= 60 ? Math.floor(x / 60) + 'm ' + String(x % 60).padStart(2, '0') + 's' : x + 's' };
+function lineChart(vals){
+  const NS = 'http://www.w3.org/2000/svg', W = 640, H = 220, L0 = 38, R0 = 14, T0 = 14, B0 = 30;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.cssText = 'width:100%;height:auto;max-width:640px';
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); if (t != null) e.textContent = t; svg.append(e); return e };
+  const y = v => T0 + (H - T0 - B0) * (1 - Math.max(0, Math.min(100, v)) / 100);
+  const x = i => vals.length === 1 ? (L0 + W - R0) / 2 : L0 + (W - L0 - R0) * i / (vals.length - 1);
+  [0, 25, 50, 75, 100].forEach(g => { el('line', { x1: L0, x2: W - R0, y1: y(g), y2: y(g), stroke: '#e3e8ef', 'stroke-width': 1 }); el('text', { x: L0 - 6, y: y(g) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#667085' }, g + '%') });
+  if (vals.length > 1) el('polyline', { points: vals.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', stroke: '#0b5cff', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+  const step = Math.ceil(vals.length / 12);
+  vals.forEach((v, i) => {
+    el('circle', { cx: x(i), cy: y(v), r: 4.5, fill: '#0b5cff', stroke: '#fff', 'stroke-width': 2 });
+    if (vals.length <= 15) el('text', { x: x(i), y: y(v) - 9, 'text-anchor': 'middle', 'font-size': 10, fill: '#1b2430' }, Math.round(v));
+    if (i % step === 0 || i === vals.length - 1) el('text', { x: x(i), y: H - 10, 'text-anchor': 'middle', 'font-size': 11, fill: '#667085' }, '#' + (i + 1));
+  });
+  return svg;
+}
+function coverBlock(box){
+  const mk = (tag, txt, css) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; return e };
+  box.append(mk('div', '🗺️ Syllabus coverage (Army PDF ke official topics)', 'font-weight:700;margin:22px 0 4px;font-size:15px'));
+  box.append(mk('div', '✅ = mocks mein aa chuka (×kitni baar), ❌ = abhi tak ek baar bhi nahi aaya. Naye mocks mein ❌ wale topics pehle aate hain.', 'font-size:12px;color:var(--mut);margin-bottom:6px'));
+  const cm = covMap();
+  ANA.forEach(sec => {
+    const got = sec.topics.filter(t => cm[sec.name][t] > 0).length;
+    box.append(mk('div', `${sec.name}: ${got}/${sec.topics.length} topics aa chuke`, 'font-weight:600;margin:12px 0 6px'));
+    const wrap = mk('div', null, 'display:flex;flex-wrap:wrap;gap:6px');
+    sec.topics.forEach(t => { const c = cm[sec.name][t]; wrap.append(mk('span', (c ? '✅ ' : '❌ ') + t + (c ? ' ×' + c : ''), `font-size:12px;padding:4px 9px;border-radius:99px;border:1px solid ${c ? '#bbf7d0' : '#fecaca'};background:${c ? '#f0fdf4' : '#fef2f2'};color:${c ? '#166534' : '#991b1b'}`)) });
+    box.append(wrap);
+  });
+}
+function renderAnalysis(){
+  const box = $('#anBody'); box.innerHTML = ''; box.className = '';
+  const mocks = loadHist().filter(x => x.full && x.attempts.length).sort((a, b) => a.id - b.id);
+  if (!mocks.length){ const m0 = document.createElement('div'); m0.className = 'small'; m0.textContent = 'Pehla Full Mock dene ke baad score analysis yahan dikhega.'; box.append(m0); coverBlock(box); return }
+  const mk = (tag, txt, css) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; return e };
+  const H3 = t => mk('div', t, 'font-weight:700;margin:20px 0 8px;font-size:15px');
+  const first = mocks.map(m => ({ m, a: m.attempts[0] }));
+  const pct = a => a.s.total ? a.s.marks / a.s.total * 100 : 0;
+  const ps = first.map(x => pct(x.a));
+  const avg = ps.reduce((a, b) => a + b, 0) / ps.length;
+  const last = ps[ps.length - 1], prev = ps.length > 1 ? ps[ps.length - 2] : null;
+
+  // summary
+  const st = mk('div', null); st.className = 'stats';
+  [['Full Mocks diye', ps.length], ['Average', avg.toFixed(0) + '%'], ['Best', Math.max(...ps).toFixed(0) + '%'],
+   ['Last mock', last.toFixed(0) + '%' + (prev != null ? (last >= prev ? '  ▲' : '  ▼') : '')]].forEach(([k, v]) => { const d = mk('div', null); d.className = 'stat'; d.append(mk('b', v), k); st.append(d) });
+  box.append(st);
+  box.append(mk('div', 'Sirf har mock ka pehla attempt gina gaya hai (reattempt mein questions yaad ho jaate hain, isliye woh analysis mein nahi jode).', 'font-size:12px;color:var(--mut);margin-top:8px'));
+
+  // chart
+  box.append(H3('📈 Score progress (% marks, har mock)'));
+  box.append(lineChart(ps));
+
+  // sections
+  const agg = {};
+  first.forEach(({ m, a }) => m.questions.forEach((q, i) => {
+    const n = q.subject || 'Other', o = agg[n] || (agg[n] = { tot: 0, ok: 0, bad: 0, na: 0, ts: 0, tn: 0 });
+    const ans = a.ans[i]; o.tot++;
+    if (ans === null || ans === undefined) o.na++; else if (ans === q.correctIndex) o.ok++; else o.bad++;
+    if (a.qt && a.qt[i] != null){ o.ts += a.qt[i]; o.tn++ }
+  }));
+  const names = [...ANA.map(x => x.name).filter(n => agg[n]), ...Object.keys(agg).filter(n => !ANA.some(x => x.name === n))];
+  box.append(H3('📚 Section-wise performance'));
+  const rows = names.map(n => ({ n, ...agg[n], p: agg[n].ok / agg[n].tot * 100 }));
+  const weakest = rows.length > 1 ? rows.reduce((a, b) => b.p < a.p ? b : a) : null;
+  const tb = mk('table', null, 'width:100%;border-collapse:collapse;font-size:14px');
+  const hr = mk('tr'); ['Section', 'Sahi %', 'Galat', 'Chhode', 'Avg time/Q'].forEach(h => hr.append(mk('th', h, 'text-align:left;padding:8px;border-bottom:2px solid var(--bd)'))); tb.append(hr);
+  rows.forEach(r => {
+    const tr = mk('tr'), td = (c, css) => { const e = mk('td', null, 'padding:8px;border-bottom:1px solid var(--bd);' + (css || '')); if (c instanceof Node) e.append(c); else e.textContent = c; return e };
+    const bar = mk('div', null, 'display:flex;align-items:center;gap:8px');
+    const tr0 = mk('div', null, 'flex:1;min-width:60px;height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden');
+    tr0.append(mk('div', null, `width:${Math.round(r.p)}%;height:100%;background:${r.p >= 70 ? 'var(--ok)' : r.p >= 40 ? '#f59e0b' : 'var(--bad)'}`));
+    bar.append(tr0, mk('span', Math.round(r.p) + '%', 'min-width:34px;font-weight:600'));
+    tr.append(td(r.n + (weakest && r.n === weakest.n ? '  ⚠ kamzor' : ''), weakest && r.n === weakest.n ? 'font-weight:700;color:var(--bad)' : ''), td(bar), td(r.bad), td(r.na), td(r.tn ? fmtSec(r.ts / r.tn) : '-'));
+    tb.append(tr);
+  });
+  const wrap = mk('div', null, 'overflow-x:auto'); wrap.append(tb); box.append(wrap);
+
+  // weak topics
+  box.append(H3('🎯 Sabse kamzor topics'));
+  const tp = {};
+  first.forEach(({ m, a }) => m.questions.forEach((q, i) => {
+    if (!q.topic) return;
+    const key = (q.subject || 'Other') + '|' + norm(q.topic), o = tp[key] || (tp[key] = { subject: q.subject || 'Other', topic: q.topic, tot: 0, ok: 0 });
+    o.tot++; if (a.ans[i] === q.correctIndex) o.ok++;
+  }));
+  const wk = Object.values(tp).filter(x => x.tot >= 2 && x.ok < x.tot).sort((a, b) => (a.ok / a.tot) - (b.ok / b.tot) || b.tot - a.tot).slice(0, 10);
+  if (!wk.length) box.append(mk('div', Object.keys(tp).length ? 'Abhi koi topic kamzor nahi dikh raha (har topic ke kam se kam 2 questions ka data chahiye).' : 'Topic ka data naye mocks se aana shuru hoga. Purane mocks mein topic save nahi tha.', 'font-size:14px;color:var(--mut)'));
+  wk.forEach(x => {
+    const row = mk('div', null, 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);flex-wrap:wrap');
+    const l = mk('div'); l.append(mk('b', x.topic), mk('div', `${x.subject} • ${x.ok}/${x.tot} sahi (${Math.round(x.ok / x.tot * 100)}%)`, 'font-size:13px;color:var(--mut)'));
+    const b = mk('button', 'Practice karo', 'padding:6px 10px;font-size:13px'); b.className = 'btn sec';
+    b.onclick = () => { setTab('topic'); $('#subject').value = x.subject; $('#topic').value = x.topic; window.scrollTo(0, 0); toast('Subject/Topic bhar diya - "Test Generate Karo" dabao') };
+    row.append(l, b); box.append(row);
+  });
+  coverBlock(box);
+  const nw = getBank().length;
+  box.append(mk('div', nw ? `❌ ${nw} galat questions revision ke liye jama hain (Galat Questions tab).` : '', 'margin-top:14px;font-size:14px'));
+}
+
+/* ---------- History ---------- */
+function loadHist(){
+  let h = LS.get('hist', []), ch = false;
+  h = h.map(x => {
+    if (x.attempts) return x;
+    ch = true; const t = x.test || {};
+    return { id: x.id, title: x.title, date: x.date, full: String(x.title).includes('Full Mock'), questions: t.questions || [], durationSec: t.durationSec || 600, pc: t.pc || 1, pn: t.pn || 0,
+      attempts: [{ date: x.date, ans: t.ans || [], s: x.s, used: null }] };
+  });
+  if (ch) LS.set('hist', h);
+  return h;
+}
+function saveHist(h){
+  let nf = 0, no = 0, ny = 0;
+  h = h.filter(x => x.full ? ++nf <= 500 : x.yt ? ++ny <= 200 : ++no <= 200);
+  if (!LS.set('hist', h)) toast('Save nahi ho paya - browser storage full hai. Backup download karo.');
+}
+function renderHist(){
+  const h = loadHist(), fm = h.filter(x => x.full), tp = h.filter(x => !x.full && !x.yt), yt = h.filter(x => x.yt);
+  $('#hFullH').textContent = `💾 Saved Full Mocks (${fm.length})`;
+  $('#hTopicH').textContent = `💾 Saved Chapter-wise Tests (${tp.length})`;
+  $('#hYtH').textContent = `💾 Saved YouTube Mocks (${yt.length})`;
+  fillList($('#histYt'), yt, 'Abhi koi YouTube mock save nahi hai. Upar video ki link daal kar banao.');
+  fillList($('#histFull'), fm, 'Abhi koi Full Mock save nahi hai. Upar se Full Mock banao - banate hi yahan save ho jata hai.');
+  updCover();
+  fillList($('#histTopic'), tp, 'Abhi koi chapter-wise test save nahi hai. Test banate hi yahan save ho jata hai.');
+}
+function fillList(box, list, emptyTxt){
+  box.innerHTML = '';
+  if (!list.length){ box.textContent = emptyTxt; return }
+  const mk = (tag, cls, txt, fn) => { const b = document.createElement(tag); if (cls) b.className = cls; b.textContent = txt; if (fn) b.onclick = fn; return b };
+  list.forEach(x => {
+    const at = x.attempts, best = at.length ? Math.max(...at.map(a => a.s.marks)) : null;
+    const d = document.createElement('div'); d.className = 'hist';
+    const l = document.createElement('div');
+    l.append(mk('b', '', x.title), mk('div', 'small', `${new Date(x.date).toLocaleDateString()} • ${x.questions.length} Qs • ` + (at.length ? `${at.length} attempt • Best ${best}/${at[0].s.total} • Last ${at[at.length - 1].s.marks}` : 'Abhi attempt nahi kiya')));
+    const r = document.createElement('div'); r.className = 'nav'; r.style.margin = 0;
+    const again = () => startTest({ id: Date.now(), mockId: x.id, title: x.title, questions: x.questions, durationSec: x.durationSec, pc: x.pc, pn: x.pn });
+    r.append(mk('button', 'btn', at.length ? '🔁 Reattempt' : '▶ Start', again));
+    const list2 = document.createElement('div'); list2.hidden = true; list2.style.cssText = 'width:100%;margin-top:6px';
+    if (at.length){
+      r.append(mk('button', 'btn sec', 'Attempts (' + at.length + ')', () => { list2.hidden = !list2.hidden }));
+      at.forEach((a, i) => {
+        const row = document.createElement('div'); row.className = 'hist'; row.style.padding = '6px 0';
+        row.append(mk('span', 'small', `#${i + 1} • ${new Date(a.date).toLocaleString()} • ${a.s.marks}/${a.s.total} • Acc ${a.s.acc}%` + (a.used != null ? ' • ' + fmt(a.used) : '')));
+        row.append(mk('button', 'btn sec', 'Solutions', () => showResult({ id: x.id, mockId: x.id, title: x.title, questions: x.questions, durationSec: x.durationSec, pc: x.pc, pn: x.pn, ans: a.ans, qt: a.qt, marked: a.mk }, a.s, a.used, i)));
+        list2.append(row);
+      });
+    }
+    r.append(mk('button', 'btn sec', '🗑', () => { if (confirm('Yeh saved test (uske saare attempts ke saath) delete karna hai?')){ LS.set('hist', loadHist().filter(y => y.id !== x.id)); renderHist() } }));
+    d.append(l, r, list2); box.append(d);
+  });
+}
+$('#pyqRef').oninput = e => LS.set('pyqRef', e.target.value.slice(0, 20000));
+$('#btnResetSeen').onclick = () => { if (confirm('Repeat-history clear karni hai? Phir purane questions dobara aa sakte hain.')){ LS.set('seen', []); updSeen() } };
+if (!LS.get('key','')) setTimeout(() => toast('Shuru karne ke liye ⚙ Settings me Gemini API key daalo'), 600);
+
+/* ---------- YouTube Mock ---------- */
+function ytId(u){
+  u = String(u || '').trim(); let m;
+  if ((m = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/))) return m[1];
+  return null;
+}
+const YT_SUBJ = [[/gk|general|knowledge|current|history|geograph|polity|awards|abbrev/i, 'General Knowledge'], [/math|aptitude|arith|algebra|geometr/i, 'Mathematics'], [/phys/i, 'Physics'], [/bio|zoolog|botan|nurs|health|human/i, 'Biology'], [/chem/i, 'Chemistry']];
+const ytSubj = x => { x = String(x || ''); const f = YT_SUBJ.find(r => r[0].test(x)); return f ? f[1] : 'Other' };
+const YT_SCHEMA = { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+  question: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } }, correctIndex: { type: 'INTEGER' },
+  explanation: { type: 'STRING' }, subject: { type: 'STRING' }, topic: { type: 'STRING' } }, required: ['question', 'options', 'correctIndex'] } };
+function ytPrompt(lang, a, b){
+  const mm = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+  return `This video shows a teacher solving a mock test / practice paper for the Indian Army Soldier Technical (Nursing Assistant) exam (GK, Maths, Physics, Biology, Chemistry).
+Watch ONLY the part of the video from ${mm(a)} to ${mm(b)} and extract the multiple-choice questions that the teacher actually reads or shows in this part.
+Rules:
+- Extract ONLY questions really present in the video. NEVER invent, add or "improve" questions. If you are not sure of a question's text or options, skip that question.
+- Skip a question if it is cut off at the start or end of this part, if it needs a figure/diagram/table that cannot be written in text, or if fewer than 4 options are clear.
+- Exactly 4 options per question, in the same order as in the video. Do NOT prefix options with A/B/C/D or numbers.
+- correctIndex = 0-based index (0-3) of the answer THE TEACHER gives or marks as correct. Do not replace it with your own answer, even if you think it is different. If the teacher never states or shows the answer, use -1.
+- explanation: 1-2 short sentences from the teacher's explanation (empty string if none).
+- subject: exactly one of "General Knowledge", "Mathematics", "Physics", "Biology", "Chemistry", "Other".
+- topic: specific sub-topic in 2-4 words.
+- Language of the question text and options: ${lang} (if Hinglish, write Hindi in Roman script). Translate faithfully if the video uses another language.
+- Write ALL maths/science notation in plain text with Unicode symbols (x², √2, H₂O, 75°). NEVER use LaTeX, $ signs or backslash commands.
+- Keep questions in the order they appear. If this part has no complete question, return an empty array [].`;
+}
+function ytClean(arr, stats){
+  const out = [];
+  (Array.isArray(arr) ? arr : []).forEach(q => {
+    if (!q || typeof q.question !== 'string' || !Array.isArray(q.options) || q.options.length !== 4 || !q.question.trim()){ stats.bad++; return }
+    if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3){ stats.noAns++; return }
+    const opts = q.options.map(o => fx(String(o).replace(/^\s*\(?[A-Da-d][\)\.]\s+/, '').trim()));
+    if (opts.some(o => !o)){ stats.bad++; return }
+    const subj = ytSubj(q.subject);
+    out.push({ question: fx(q.question.trim()), options: opts, correctIndex: q.correctIndex, explanation: fx(String(q.explanation || '').trim()),
+      subject: subj, topic: String(q.topic || '').replace(/\s+/g, ' ').trim().slice(0, 50), src: 'yt', _k: subj.toLowerCase() });
+  });
+  return out;
+}
+function ytDup(q, list){
+  const tq = toks(q.question), oq = new Set(q.options.map(norm));
+  return list.some(x => { if (sim(tq, toks(x.question)) >= 0.85) return true; const ox = new Set(x.options.map(norm)); return [...oq].every(o => ox.has(o)) && sim(tq, toks(x.question)) >= 0.5 });
+}
+$('#ytModel').oninput = e => LS.set('ytmodel', e.target.value.trim());
+$('#btnYt').onclick = async () => {
+  if (!LS.get('key', '')){ toast('Pehle Gemini API key daalo'); return openSet() }
+  const id = ytId($('#ytUrl').value);
+  if (!id){ toast('YouTube link sahi nahi lag raha (youtube.com/watch?v=... ya youtu.be/...)'); return $('#ytUrl').focus() }
+  const uri = 'https://www.youtube.com/watch?v=' + id;
+  const len = Math.round((+$('#ytLen').value || 0) * 60), from = Math.round(Math.max(0, +$('#ytFrom').value || 0) * 60), seg = Math.max(5, +$('#ytSeg').value || 10) * 60;
+  if (len <= from){ toast('Video ki length "shuru" se zyada honi chahiye'); return $('#ytLen').focus() }
+  const lang = $('#ytLang').value, model = LS.get('ytmodel', '') || undefined;
+  const parts = []; for (let a = from; a < len; a += seg) parts.push([a, Math.min(len, a + seg + 60)]);
+  const b = $('#btnYt'); b.disabled = true;
+  const stats = { bad: 0, noAns: 0 }, got = [], failed = [];
+  try {
+    for (let i = 0; i < parts.length; i++){
+      b.innerHTML = `<span class="spin"></span>Video ka part ${i + 1}/${parts.length} padh raha hai... (${got.length} questions mile)`;
+      try {
+        const arr = await askGemini(ytPrompt(lang, parts[i][0], parts[i][1]), { schema: YT_SCHEMA, temp: 0.1, model, video: { uri, start: parts[i][0], end: parts[i][1] } });
+        ytClean(arr, stats).forEach(q => { if (!ytDup(q, got)) got.push(q) });
+      } catch (e){ failed.push(i + 1); LASTERR = e.message; if (/API key|not valid|per day|daily|permission|private|not found/i.test(e.message) && !got.length) throw e }
+    }
+    if (!got.length) throw new Error((LASTERR && failed.length ? LASTERR : 'Is video se koi poora question nahi nikla') + ' (video public hai? length sahi hai? teacher ne answer bola hai?)');
+    const order = [...ANA.map(a => a.name), 'Other']; const idx = x => order.indexOf(x.subject);
+    let qs = got.map((q, i) => ({ q, i })).sort((x, y) => idx(x.q) - idx(y.q) || x.i - y.i).map(o => o.q);
+    if ($('#ytCheck').checked){
+      b.innerHTML = '<span class="spin"></span>Cross-check ho raha hai...';
+      applyVerdict(qs, await verifyBatch(qs));
+      const c = chkSummary(qs); toast(`Cross-check: ${c.ok} milte hain, ${c.dt} me teacher ka answer alag laga, ${c.un} check nahi hue`);
+    }
+    markSeen(qs);
+    const msgs = [`${qs.length} questions mile`]; if (stats.noAns) msgs.push(`${stats.noAns} chhode (answer nahi bola)`); if (stats.bad) msgs.push(`${stats.bad} chhode (adhure)`); if (failed.length) msgs.push(`part ${failed.join(', ')} fail hue`);
+    $('#ytInfo').textContent = '🎬 ' + msgs.join(' • ') + (failed.length ? ' - kuch hissa miss hua, dobara try kar sakte ho.' : '');
+    toast(msgs.join(' • '));
+    startTest({ id: Date.now(), yt: true, ytUrl: uri, title: '🎬 ' + ($('#ytTitle').value.trim() || ('YouTube Mock ' + id)), questions: qs,
+      durationSec: Math.max(1, +$('#ytMins').value || 60) * 60, pc: +$('#ytMc').value || 4, pn: Math.abs(+$('#ytMn').value || 0) });
+  } catch (e){ toast('Error: ' + e.message); $('#ytInfo').textContent = 'Error: ' + e.message }
+  finally { b.disabled = false; b.textContent = '🎬 Video se Mock Banao' }
+};
+function updYt(){ const el = $('#ytModel'); if (el && !el.value) el.value = LS.get('ytmodel', '') }
+
+/* ---------- Backup / Restore ---------- */
+function mergeData(d){
+  d = d || {};
+  const hist = LS.get('hist', []), byId = new Map(hist.map(x => [x.id, x]));
+  let added = 0;
+  (d.hist || []).forEach(x => {
+    if (!x || !x.id || !Array.isArray(x.questions)) return;
+    if (!x.attempts && x.test) x = { id: x.id, title: x.title, date: x.date, full: String(x.title).includes('Full Mock'), questions: x.test.questions || [], durationSec: x.test.durationSec || 600, pc: x.test.pc || 1, pn: x.test.pn || 0, attempts: [{ date: x.date, ans: x.test.ans || [], s: x.s, used: null }] };
+    const e = byId.get(x.id);
+    if (!e){ hist.push(x); byId.set(x.id, x); added++ }
+    else if ((x.attempts || []).length > (e.attempts || []).length){ e.attempts = x.attempts; added++ }
+  });
+  hist.sort((a, b) => b.id - a.id); saveHist(hist);
+  const wb = getBank(), wk = new Set(wb.map(b => norm(b.question)));
+  (d.wrongBank || []).forEach(b => { if (b && b.question && !wk.has(norm(b.question))) wb.push(b) }); LS.set('wrongBank', wb.slice(-500));
+  const sn = LS.get('seen', []), sk = new Set(sn.map(x => x.k + '|' + x.t));
+  (d.seen || []).forEach(x => { if (x && !sk.has(x.k + '|' + x.t)) sn.push(x) }); LS.set('seen', sn.slice(-9000));
+  LS.set('mockDays', [...new Set([...LS.get('mockDays', []), ...(d.mockDays || [])])].sort());
+  if (d.pyqRef && !LS.get('pyqRef', '')) LS.set('pyqRef', d.pyqRef);
+  return added;
+}
+function dbInfo(){
+  const el = $('#dbInfo'); if (!el) return;
+  const nh = LS.get('hist', []);
+  el.textContent = (dbMode === 'idb' ? '🔒 Safe storage (IndexedDB) on' : '⚠ Limited storage (localStorage)') + ` • ${nh.filter(x => x.full).length} Full Mocks, ${nh.filter(x => !x.full && !x.yt).length} topic tests, ${nh.filter(x => x.yt).length} YouTube mocks saved. Kabhi-kabhi Backup download kar lo.`;
+}
+$('#btnBackup').onclick = () => {
+  const data = {}; ['hist','wrongBank','seen','mockDays','pyqRef'].forEach(k => { data[k] = LS.get(k, k === 'pyqRef' ? '' : []) });
+  const blob = new Blob([JSON.stringify({ app: 'mocktest-ai', v: 1, date: new Date().toISOString(), data })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'mocktest-backup-' + dayStr(new Date()) + '.json'; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Backup file download ho gayi');
+};
+$('#btnRestore').onclick = () => $('#fileRestore').click();
+$('#btnRecover').onclick = () => {
+  const n = (LEG.hist || []).length;
+  if (!n && !(LEG.wrongBank || []).length){ toast('Is browser ki purani storage me koi saved mock nahi mila'); return }
+  const added = mergeData(LEG);
+  renderHist(); renderWrong(); updSeen(); updStreak(); dbInfo();
+  toast(added ? `${added} purane saved tests wapas mil gaye` : `Purani storage me ${n} tests the, sab pehle se list me hain`);
+};
+$('#fileRestore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== 'mocktest-ai' || !j.data) throw new Error('Ye MockTest AI ki backup file nahi hai');
+    const added = mergeData(j.data);
+    renderHist(); renderWrong(); updSeen(); updStreak(); dbInfo(); $('#pyqRef').value = LS.get('pyqRef', '');
+    toast(`Restore ho gaya: ${added} naye saved tests jude`);
+  } catch (err){ toast('Restore fail: ' + err.message) }
+};
+
+/* ---------- Start: load safe storage, then refresh screen ---------- */
+function afterLoad(){
+  if (['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash'].includes(LS.get('model',''))) LS.set('model','gemini-3.5-flash-lite');
+  $('#pyqRef').value = LS.get('pyqRef', '');
+  updSeen(); updStreak(); renderWrong(); renderHist(); dbInfo(); updYt();
+}
+(async () => {
+  try {
+    idb = await idbOpen();
+    const data = idb ? await idbLoadAll(idb) : null;
+    if (data){
+      dbMode = 'idb';
+      KEYS.forEach(k => { if (k in data) DBC[k] = data[k]; else if (k in DBC) idbPut(k, DBC[k]) });
+      if (!data.migrated){ mergeData(LEG); LS.set('migrated', true) }
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch (e) {}
+    } else { idb = null; dbMode = 'ls' }
+  } catch (e){ idb = null; dbMode = 'ls' }
+  afterLoad();
+})();
+</script>
+</body>
+</html>
